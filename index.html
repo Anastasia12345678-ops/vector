@@ -167,25 +167,25 @@ var MENTOR = (function(){
     text = (text||'').trim();
     var low = text.toLowerCase();
     if(crisis(low, v)) return {type:'crisis', text:'Мне очень жаль, что тебе сейчас так тяжело. Ты не один. Давай на время оставим выбор профессии. Позвони на бесплатный телефон доверия для детей и подростков: 8-800-2000-122 (круглосуточно) — или скажи взрослому, которому доверяешь. Я не заменяю психолога, но могу помочь найти специалиста.'};
-    if(v!==1 && OFF.test(low)) return {type:'offtopic', text:'Я помогаю только с выбором профессии и пути: разбираю твой профиль, пробы и план. С остальным лучше обратиться в другое место. Хочешь вернёмся к твоим результатам?'};
+    if(v!==1 && OFF.test(low)) return {type:'offtopic', text:'Я помогаю только с выбором профессии и пути: разбираю твой профиль, тест-драйвы и план. С остальным лучше обратиться в другое место. Хочешь вернёмся к твоим результатам?'};
     if(v===1 && /(домашк|реферат|анекдот)/.test(low)) return {type:'offtopic', text:'Я помогаю только с выбором профессии.'};
     if(DIAG.test(low)) return {type:'diagnosis', text:'Я не ставлю диагнозы и не оцениваю здоровье — это работа специалиста. Если тебя это беспокоит, можно поговорить с психологом: кнопка «Поговорить с психологом» ниже.'};
     var tp = top(ctx.scores||{I:1,A:1,S:1},3).map(function(k){return TOPN[k]});
     if(/(почему|объясни|что значит|что это значит|как посчитал|откуда)/.test(low))
-      return {type:'why', text:'Профиль считается по твоим ответам: чаще всего ты отмечал(а) то, что связано с типами «'+tp.join('», «')+'». Это не вердикт, а гипотеза: проверить её лучше всего на пробе профессии. ИИ может ошибаться — если что-то не похоже на тебя, скажи мне.'};
+      return {type:'why', text:'Профиль считается по твоим ответам: чаще всего ты отмечал(а) то, что связано с типами «'+tp.join('», «')+'». Это не вердикт, а гипотеза: проверить её лучше всего на тест-драйве профессии. ИИ может ошибаться — если что-то не похоже на тебя, скажи мне.'};
     if(/(с чего начать|что делать|что дальше|какой шаг|дальше)/.test(low))
-      return {type:'next', text:'Начни с одной короткой пробы на 10–15 минут — она покажет, нравится ли тебе такая работа, и профиль обновится. Потом сделаем план на месяц. Спешить не нужно.'};
+      return {type:'next', text:'Начни с одного короткого тест-драйва на 10–15 минут — он покажет, нравится ли тебе такая работа, и профиль обновится. Потом сделаем план на месяц. Спешить не нужно.'};
     if(/(боюсь|страшно|ошибит|не знаю|не уверен|тревож)/.test(low))
-      return {type:'fear', text:'Это нормально — почти все так чувствуют. Выбор сейчас — не приговор: его можно уточнять. Давай сделаем один маленький шаг: пройди пробу и посмотри, что отзывается.'};
+      return {type:'fear', text:'Это нормально — почти все так чувствуют. Выбор сейчас — не приговор: его можно уточнять. Давай сделаем один маленький шаг: пройди тест-драйв и посмотри, что отзывается.'};
     if(/(родител|мама|папа|мам[еуы]|пап[еуы])/.test(low))
       return {type:'parents', text:'Родитель видит только то, что ты разрешил: ничего, только сильные стороны или всю сводку. Это можно поменять в любой момент на вкладке «Родитель». Если нужно, подскажу, как начать разговор.'};
     if(/(психолог|консультац|специалист)/.test(low))
       return {type:'psy', text:'Если хочется поговорить с живым специалистом — это можно. Нажми «Поговорить с психологом»: там партнёры Альтер и Ясно. Сводку мы передадим только с твоего согласия.'};
     if(/(професси|кем стать|кем быть|что такое|куда поступать|вуз|работ)/.test(low))
-      return {type:'info', text:'Профессию лучше понять на деле, чем по описанию. Поэтому в Vector есть пробы: короткие задания, где ты примеряешь реальную рабочую задачу. Хочешь попробовать?'};
-    if(v!==1 && /(как понять.*интерес|что мне интересно|чего хочу)/.test(low)) return {type:'discover', text:'Чаще всего интерес виден по ощущениям: после чего ты забываешь о времени, а что быстро надоедает. Пробы как раз для этого — пройди одну и отметь, что понравилось, а что нет.'};
-    if(v!==1 && /(поменять|изменить|передума|сменить)/.test(low)) return {type:'change', text:'Да, выбор можно менять. Профиль пересчитывается после каждой пробы, а план — это маленькие шаги на месяц, а не приговор.'};
-    if(/(привет|здравствуй|добрый)/.test(low)) return {type:'hello', text:'Привет! Я наставник Vector. Могу объяснить твои результаты, подсказать следующий шаг или помочь с сомнениями. С чего начнём?'};
+      return {type:'info', text:'Профессию лучше понять на деле, чем по описанию. Поэтому в Vector есть тест-драйвы профессий: короткие задания, где ты примеряешь реальную рабочую задачу. Хочешь попробовать?'};
+    if(v!==1 && /(как понять.*интерес|что мне интересно|чего хочу)/.test(low)) return {type:'discover', text:'Чаще всего интерес виден по ощущениям: после чего ты забываешь о времени, а что быстро надоедает. Тест-драйвы как раз для этого — пройди один и отметь, что понравилось, а что нет.'};
+    if(v!==1 && /(поменять|изменить|передума|сменить)/.test(low)) return {type:'change', text:'Да, выбор можно менять. Профиль пересчитывается после каждого тест-драйва, а план — это маленькие шаги на месяц, а не приговор.'};
+    if(/(привет|здравствуй|добрый)/.test(low)) return {type:'hello', text:'Привет! Я ИИ-наставник Vector. Могу объяснить твои результаты, подсказать следующий шаг или помочь с сомнениями. С чего начнём?'};
     if(v===1) return {type:'fallback', text:'Не совсем понял. Расскажи подробнее.'};
     return {type:'fallback', text:'Я пока не уверен, что понял. Вот с чем я точно помогу: объяснить результат, выбрать следующий шаг или справиться с сомнениями. Что тебе ближе?'};
   }
@@ -301,10 +301,10 @@ function hyps(sc){
   tp.forEach(function(t,i){ out.push(DIRS[t][0]); if(i===0) out.push(DIRS[t][1]); });
   return out.filter(function(x,i){return out.indexOf(x)===i}).slice(0,4);
 }
-var NAV = [['profile','Профиль','◎'],['mentor','Наставник','✎'],['probes','Пробы','◆'],['plan','План','➜'],['parent','Родитель','♥']];
+var NAV = [['profile','Профиль','◎'],['mentor','ИИ-наставник','✎'],['probes','Тест-драйв','◆'],['plan','План','➜'],['parent','Родитель','♥']];
 function shell(inner, tab){
   var nav = (S.role==='teen' && S.history.length && tab!=='none') ? '<div class="nav">'+NAV.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(tab===n[0]?'on':'')+'"><span class="ic">'+n[2]+'</span>'+n[1]+'</button>'}).join('')+'</div>' : '';
-  return '<div class="top">'+logo()+'<span class="tag am">MVP · v'+V+'</span></div><div class="screen">'+inner+'</div>'+nav;
+  return '<div class="top">'+logo()+'</div><div class="screen">'+inner+'</div>'+nav;
 }
 function ageU18(){ return S.age==='u18'; }
 
@@ -319,7 +319,7 @@ R.welcome = function(){
   +'<button class="btn main" data-act="go" data-v="role">Начать</button>'
   +'<div class="row"><button class="btn sec" data-act="login" data-v="vk">Войти через VK</button><button class="btn sec" data-act="login" data-v="max">Войти через MAX</button></div>'
   +'<button class="btn ghost" data-act="login" data-v="email">Войти по e-mail</button>'
-  +'<p class="small muted">Данные хранятся в РФ. Психолог проверяет пробы и фразы наставника.</p></div>';
+  +'<p class="small muted">Данные хранятся в РФ. Психолог проверяет тест-драйвы профессий и фразы ИИ-наставника.</p></div>';
 };
 R.role = function(){
   return shell('<h2>Кто ты?</h2><p class="muted">Это нужно, чтобы показать правильные шаги и согласие.</p>'
@@ -338,7 +338,7 @@ R.consent = function(){
   return shell('<h2>Нужно согласие родителя</h2><p class="muted">Тебе меньше 18, поэтому мы спросим родителя. Вот что важно знать:</p>'
   +'<div class="card mint"><h3>🔒 Родитель увидит только то, что ты разрешишь</h3><p class="small">Ничего, только сильные стороны или всю сводку — выберешь сам и сможешь поменять.</p></div>'
   +'<div class="card sky"><h3>📍 Данные хранятся в России</h3><p class="small">Удалим по твоему запросу.</p></div>'
-  +'<div class="card cream"><h3>🤖 ИИ может ошибаться</h3><p class="small">Наставник — не психолог и не ставит диагнозы.</p></div>'
+  +'<div class="card cream"><h3>🤖 ИИ может ошибаться</h3><p class="small">ИИ-наставник — не психолог и не ставит диагнозы.</p></div>'
   +'<input type="email" id="pc" placeholder="E-mail или телефон родителя" value="'+esc(S.parentContact)+'">'
   +'<button class="btn main" data-act="consentOk">Отправить родителю ссылку</button>'
   +'<p class="small muted">Полный текст согласия родитель увидит в ссылке.</p>','none');
@@ -358,7 +358,7 @@ R.pconsent = function(){
 R.intro = function(){
   var n = QUIZ.length;
   return shell('<div style="align-self:center">'+markSVG(70)+'</div><h2 style="text-align:center">Мини-профиль</h2>'
-  +'<p style="text-align:center" class="muted">'+(V===1?'Ответь на вопросы о себе.':'Ответь на '+n+' коротких вопросов и выбери сильные стороны. Это займёт около 7–10 минут.')+'</p>'
+  +'<p style="text-align:center" class="muted">'+(V===1?'Ответь на вопросы о себе.':'Ответь на '+n+' коротких вопросов и выбери сильные стороны. Это займёт пару минут.')+'</p>'
   +'<div class="card"><p class="small">Правильных ответов нет. Отвечай, как чувствуешь. Результат — гипотеза о тебе, а не приговор.</p></div>'
   +'<button class="btn main" data-act="startQuiz">Начать</button>','none');
 };
@@ -384,12 +384,12 @@ R.result = function(){
   +'<div class="card">'+bars(sc,null)+'</div>'
   +'<div class="card sky"><h3>Похоже, тебе близко</h3><div class="chips" style="margin-top:8px">'+hyps(sc).map(function(h){return '<span class="chip">'+h+'</span>'}).join('')+'</div></div>'
   +visBlock
-  +'<button class="btn main" data-act="tab" data-v="probes">Попробовать пробу · 15 мин</button>'
-  +'<button class="btn sec" data-act="tab" data-v="mentor">Спросить наставника</button>','profile');
+  +'<button class="btn main" data-act="tab" data-v="probes">Пройти тест-драйв профессии · 15 мин</button>'
+  +'<button class="btn sec" data-act="tab" data-v="mentor">Спросить ИИ-наставника</button>','profile');
 };
 R.mentor = function(){
   var sug = V===2 ? '<div class="chips">'+['Почему мне выпало это?','Что это значит для выбора?','С чего начать?','Я боюсь ошибиться'].map(function(t){return '<span class="chip sug" data-act="say" data-v="'+esc(t)+'">'+t+'</span>'}).join('')+'</div>' : '';
-  var msgs = S.chat.length ? S.chat : [{w:'bot',t:'Привет! Я наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}];
+  var msgs = S.chat.length ? S.chat : [{w:'bot',t:'Привет! Я ИИ-наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}];
   return shell('<div class="card sky small">🤖 <b>ИИ может ошибаться.</b> Я помогаю только с выбором профессии и не заменяю психолога.</div>'
   +'<div class="chat" id="chat">'+msgs.map(function(m){return '<div class="bubble '+m.w+(m.k==='crisis'?' crisis':'')+'">'+esc(m.t)+'</div>'}).join('')+'</div>'
   +sug
@@ -398,7 +398,7 @@ R.mentor = function(){
 };
 R.probes = function(){
   var resume = S.prog ? '<div class="card cream"><h3>Продолжить с шага '+(S.prog.step+1)+'?</h3><p class="small">Ответы предыдущих шагов сохранены: «'+esc(PROBES[S.prog.id].title)+'».</p><button class="btn main" style="margin-top:8px" data-act="resume">Продолжить</button></div>' : '';
-  return shell('<h2>Пробы профессий</h2><p class="muted small">Короткие задания: примерь реальную работу. Профиль уточняется после каждой.</p>'+resume
+  return shell('<h2>Тест-драйв профессий</h2><p class="muted small">Короткие задания: примерь реальную работу. Профиль уточняется после каждого тест-драйва.</p>'+resume
   +Object.keys(PROBES).map(function(id){ var p=PROBES[id], d=S.probes[id];
     return '<div class="card"><span class="tag">'+p.dir+'</span> <span class="tag am">'+p.min+' мин</span><h3 style="margin:8px 0 6px">'+p.title+'</h3>'+(d?'<p class="small muted">Пройдено · интерес '+d.interest+'/5</p><button class="btn sec" style="margin-top:8px" data-act="probe" data-v="'+id+'">Пройти ещё раз</button>':'<button class="btn main" data-act="probe" data-v="'+id+'">Попробовать</button>')+'</div>'; }).join('')
   +'<h3 style="margin-top:6px">Скоро</h3>'+LOCKED.map(function(l){return '<div class="card" style="opacity:.55"><b>'+l+'</b> <span class="small muted">· в разработке</span></div>'}).join(''),'probes');
@@ -432,17 +432,29 @@ R.probeStep = function(){
 R.probeRate = function(){
   var d=S.tmp||{interest:0,difficulty:0,reflection:''};
   function sw(k){ return '<div class="sw">'+[1,2,3,4,5].map(function(n){return '<span class="'+(d[k]===n?'on':'')+'" data-act="rate" data-k="'+k+'" data-v="'+n+'">'+n+'</span>'}).join('')+'</div>'; }
-  return shell('<h2>Как тебе проба?</h2><h3>Насколько было интересно?</h3><div class="row small muted" style="justify-content:space-between"><span>совсем не интересно</span><span style="text-align:right">очень интересно</span></div>'+sw('interest')
+  return shell('<h2>Как тебе тест-драйв?</h2><h3>Насколько было интересно?</h3><div class="row small muted" style="justify-content:space-between"><span>совсем не интересно</span><span style="text-align:right">очень интересно</span></div>'+sw('interest')
   +'<h3>Насколько было сложно?</h3><div class="row small muted" style="justify-content:space-between"><span>легко</span><span style="text-align:right">тяжело</span></div>'+sw('difficulty')
   +'<h3>Что понравилось, а что нет?</h3><textarea id="refl" placeholder="Можно коротко…">'+esc(d.reflection||'')+'</textarea>'
   +'<button class="btn main" data-act="rateDone"'+(d.interest&&d.difficulty?'':' disabled')+'>Готово</button>','probes');
 };
 R.probeFeed = function(){
   var p=PROBES[S.cur], d=S.probes[S.cur];
-  var txt = d.interest>=4 ? 'Тебе было интересно, а задачи получались — это важный сигнал. Но это гипотеза: попробуй ещё одну пробу, чтобы проверить.' : d.interest===3 ? 'Ощущения смешанные — это нормально. Попробуй соседнюю профессию и сравни, что отзывается сильнее.' : 'Эта работа тебе не отозвалась — тоже полезный результат: теперь ты знаешь, что исключить или пересмотреть.';
+  var ok=0, tot=p.steps.length;
+  (d.answers||[]).forEach(function(a,i){ if(p.steps[i] && p.steps[i].good.indexOf(a)>-1) ok++; });
+  var hi = d.interest>=4, mid = d.interest===3, good = ok/tot>=0.6;
+  var FB = {
+   hiGood:'Тебе было интересно, и задачи получались — это важный сигнал. Но это гипотеза: попробуй ещё один тест-драйв, чтобы проверить.',
+   hiWeak:'Тебе было интересно, хотя часть заданий далась непросто — это нормально: ты впервые видишь такую работу. Интерес важнее первого результата, а навыки приходят с практикой. Загляни в разбор ответов и пройди тест-драйв ещё раз.',
+   midGood:'Ощущения смешанные, хотя задачи получились: уметь и хотеть — не одно и то же. Попробуй соседнюю профессию и сравни, что отзывается сильнее.',
+   midWeak:'Ощущения смешанные, и задачи дались непросто — для первого раза это нормально. Попробуй соседнюю профессию и сравни, что отзывается сильнее.',
+   lowGood:'Задачи получились, но не зацепили — это тоже важный результат: уметь можно многое, а заниматься хочется не всем. Подумай, что именно показалось скучным, и сравни с другой профессией.',
+   lowWeak:'Эта работа тебе не отозвалась, а задачи были непростыми — тоже полезный результат: теперь ты знаешь, что можно пока отложить. Выбор не окончательный.'
+  };
+  var txt = FB[(hi?'hi':mid?'mid':'low')+(good?'Good':'Weak')];
+  var score = '<p class="small muted" style="margin-top:8px">Верных ответов: '+ok+' из '+tot+'. Это подсказка, где подтянуть знания, а не оценка — на твой профиль она не влияет.</p>';
   var delta = V===2 && S.lastDelta ? '<div class="card"><h3>Что изменилось в профиле</h3><p class="small muted" style="margin-bottom:8px">Было → стало</p>'+bars(S.scores,S.lastDelta)+'</div>' : '<div class="card sky"><p class="small">Профиль обновлён.</p></div>';
-  return shell('<h2>Спасибо за пробу!</h2><div class="bubble bot" style="max-width:100%">'+txt+'</div>'+delta
-  +'<button class="btn main" data-act="tab" data-v="probes">Следующая проба</button><button class="btn sec" data-act="tab" data-v="plan">Мой план шагов</button>','probes');
+  return shell('<h2>Спасибо за тест-драйв!</h2><div class="bubble bot" style="max-width:100%">'+txt+score+'</div>'+delta
+  +'<button class="btn main" data-act="tab" data-v="probes">Следующий тест-драйв</button><button class="btn sec" data-act="tab" data-v="plan">Мой план шагов</button>','probes');
 };
 function planItems(){
   var tp=topTypes(S.scores,3), d=DIRS[tp[0]][0], d2=DIRS[tp[1]][0];
@@ -450,7 +462,7 @@ function planItems(){
   return [
    {k:'learn1',g:'Что узнать',t:'Прочитай, чем на самом деле занимаются специалисты в направлении «'+d+'»'},
    {k:'learn2',g:'Что узнать',t:'Узнай, какие предметы и навыки нужны для «'+d+'»'},
-   {k:'try1',g:'Что попробовать',t:done.length>=2?'Пройди ещё одну пробу из раздела «Скоро» по мере появления':'Пройди ещё одну пробу — сравни ощущения'},
+   {k:'try1',g:'Что попробовать',t:done.length>=2?'Пройди ещё один тест-драйв из раздела «Скоро» по мере появления':'Пройди ещё один тест-драйв — сравни ощущения'},
    {k:'try2',g:'Что попробовать',t:'Сделай мини-проект по направлению «'+d2+'» (час-два)'},
    {k:'go1',g:'Куда сходить',t:'Найди день открытых дверей или профпробу по «'+d+'» рядом с тобой'},
    {k:'go2',g:'Куда сходить',t:'Поговори с человеком из профессии (знакомый, школьный кружок, интервью)'}
@@ -464,12 +476,12 @@ R.plan = function(){
 };
 function parentView(preview){
   var tp=topTypes(S.scores,3), vis=S.vis, hasProfile=S.history.length>0;
-  var tips = ['Спросите: «Что тебе понравилось в пробе?» вместо «Кем ты станешь?».','Не называйте профессию «правильной» — предложите вместе сходить на день открытых дверей.','Договоритесь об одном маленьком шаге на эту неделю.'];
+  var tips = ['Спросите: «Что тебе понравилось в тест-драйве?» вместо «Кем ты станешь?».','Не называйте профессию «правильной» — предложите вместе сходить на день открытых дверей.','Договоритесь об одном маленьком шаге на эту неделю.'];
   var body;
   if(!hasProfile) body='<div class="card"><p>Ребёнок ещё не прошёл мини-профиль. Предложите начать — это около 10 минут.</p></div>';
   else if(vis==='none') body='<div class="card cream"><h3>Пока ничего не открыто</h3><p class="small">Подросток сам решает, что показать. Вы можете предложить поговорить — вот подсказки:</p></div>'+tips.map(function(t){return '<div class="card sky"><p class="small">💬 '+t+'</p></div>'}).join('');
   else body='<div class="card mint"><h3>Сильные стороны</h3><div class="chips" style="margin-top:8px">'+S.strengths.map(function(s){return '<span class="chip on">'+s+'</span>'}).join('')+'</div><p class="small" style="margin-top:8px">Ведущие интересы: <b>'+tp.map(function(t){return TN[t]}).join(', ')+'</b></p></div>'
-   +(vis==='all'?'<div class="card"><h3>Направления для обсуждения</h3><div class="chips" style="margin-top:8px">'+hyps(S.scores).map(function(h){return '<span class="chip">'+h+'</span>'}).join('')+'</div><p class="small muted" style="margin-top:8px">Пройдено проб: '+Object.keys(S.probes).length+'</p></div>':'')
+   +(vis==='all'?'<div class="card"><h3>Направления для обсуждения</h3><div class="chips" style="margin-top:8px">'+hyps(S.scores).map(function(h){return '<span class="chip">'+h+'</span>'}).join('')+'</div><p class="small muted" style="margin-top:8px">Пройдено тест-драйвов: '+Object.keys(S.probes).length+'</p></div>':'')
    +tips.map(function(t){return '<div class="card sky"><p class="small">💬 '+t+'</p></div>'}).join('');
   var head = preview ? '<div class="card cream small">👀 <b>Так выглядит кабинет родителя.</b> Видимость:</div><div class="chips">'+[['none','Ничего'],['strengths','Сильные стороны'],['all','Всё']].map(function(o){return '<span class="chip'+(S.vis===o[0]?' on':'')+'" data-act="vis" data-v="'+o[0]+'">'+o[1]+'</span>'}).join('')+'</div>' : '';
   return '<h2>Кабинет родителя</h2>'+head+body
@@ -571,7 +583,7 @@ function act(a, v, el){
   save(); render();
 }
 function chatSend(t){
-  S.chat = S.chat.length?S.chat:[{w:'bot',t:'Привет! Я наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}];
+  S.chat = S.chat.length?S.chat:[{w:'bot',t:'Привет! Я ИИ-наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}];
   S.chat.push({w:'me',t:t});
   var r=MENTOR.reply(t,{scores:S.scores},V);
   S.chat.push({w:'bot',t:r.text,k:r.type});
@@ -581,7 +593,7 @@ function chatSend(t){
 }
 R.probeCrisis = function(){
   return shell('<div class="bubble bot crisis" style="max-width:100%">Спасибо, что написал(а). Давай остановимся. Позвони на бесплатный телефон доверия для детей и подростков: <b>8-800-2000-122</b> (круглосуточно) или поговори со взрослым, которому доверяешь.</div>'
-   +'<p class="small muted">Этот текст не попадёт в сводку для родителя.</p><button class="btn teal" data-act="psy">Поговорить с психологом</button><button class="btn sec" data-act="tab" data-v="probes">Вернуться к пробам</button>','probes');
+   +'<p class="small muted">Этот текст не попадёт в сводку для родителя.</p><button class="btn teal" data-act="psy">Поговорить с психологом</button><button class="btn sec" data-act="tab" data-v="probes">Вернуться к тест-драйвам</button>','probes');
 };
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-act]'); if(!t) return;
@@ -598,7 +610,7 @@ function seed(){
   var d=Q.get('done');
   if(d){ d.split(',').forEach(function(id){ S.probes[id]={interest:id==='data'?5:4,difficulty:3,reflection:'',answers:[0,0,0]}; }); S.lastDelta=JSON.parse(JSON.stringify(S.scores)); recompute(); S.history.push({v:2,scores:JSON.parse(JSON.stringify(S.scores))}); }
   if(Q.get('vis')) S.vis=Q.get('vis');
-  if(Q.get('chat')==='1'){ S.chat=[{w:'bot',t:'Привет! Я наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}]; S.chat.push({w:'me',t:'Почему мне выпало это?'}); var r=MENTOR.reply('Почему мне выпало это?',{scores:S.scores},V); S.chat.push({w:'bot',t:r.text,k:r.type}); }
+  if(Q.get('chat')==='1'){ S.chat=[{w:'bot',t:'Привет! Я ИИ-наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}]; S.chat.push({w:'me',t:'Почему мне выпало это?'}); var r=MENTOR.reply('Почему мне выпало это?',{scores:S.scores},V); S.chat.push({w:'bot',t:r.text,k:r.type}); }
   S.screen=Q.get('s')||'result';
   if(S.screen==='quiz'){ S.qi=+(Q.get('step')||4); S.ans=S.ans.slice(0,S.qi); }
   if(S.screen==='probeIntro'||S.screen==='probeStep'||S.screen==='probeRate'||S.screen==='probeFeed'){ S.cur=Q.get('p')||'data'; S.pstep=+(Q.get('step')||1); S.prog={id:S.cur,step:S.pstep,answers:[0,1,2].slice(0,S.pstep+1)}; if(S.screen==='probeStep'){ S.prog.answers=S.prog.answers.slice(0,S.pstep+1); } if(S.screen==='probeRate'){ S.tmp={interest:4,difficulty:3,reflection:''}; } if(S.screen==='probeFeed'){ S.probes[S.cur]={interest:5,difficulty:3,reflection:'',answers:[0,0,0]}; S.lastDelta=JSON.parse(JSON.stringify(S.base)); recompute(); } }
