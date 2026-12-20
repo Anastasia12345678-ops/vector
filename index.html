@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vector — найди своё направление</title>
+<meta name="description" content="Vector — учебный прототип сервиса профориентации: тест интересов и пробы профессий">
+<meta property="og:title" content="Vector — найди своё направление">
+<meta property="og:description" content="Учебный прототип: тест интересов и пробы профессий за 10–20 минут">
+<meta name="theme-color" content="#FFF6E8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2726%27 fill=%27%231F3A5F%27/%3E%3Cline x1=%2728%27 y1=%2727%27 x2=%2750%27 y2=%2774%27 stroke=%27white%27 stroke-width=%2717%27 stroke-linecap=%27round%27/%3E%3Cline x1=%2750%27 y1=%2774%27 x2=%2771%27 y2=%2731%27 stroke=%27%23E9A23B%27 stroke-width=%2717%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+
+<style>
+:root{--navy:#1F3A5F;--ink:#222B38;--amber:#E9A23B;--teal:#2A9D8F;--coral:#E8735A;--cream:#FFF6E8;--card:#F3F6FA;--sky:#E4ECF6;--mint:#E3F4F2;--amberbg:#FCEBCB;--coralbg:#FCE4DE;--grey:#6B7280;--line:#D9DEE5}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#dfe6ef;display:flex;align-items:center;justify-content:center}
+h1,h2,h3,.head{font-family:Candara,"Segoe UI",Calibri,sans-serif;color:var(--navy);font-weight:700}
+#stage{display:flex;gap:28px;align-items:center;justify-content:center;padding:16px}
+#phone{width:390px;max-width:100%;height:800px;background:var(--ink);border-radius:46px;padding:9px;box-shadow:0 20px 50px rgba(31,58,95,.35);flex:none}
+#app{width:100%;height:100%;background:var(--cream);border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+body.bare{background:var(--cream);display:block}
+body.bare #stage{padding:0;display:block}
+body.bare #phone{width:390px;max-width:100%;height:800px;border-radius:0;padding:0;box-shadow:none;background:none}
+body.bare #app{border-radius:0}
+body.bare #side{display:none}
+.screen{flex:1;overflow-y:auto;padding:22px 20px 16px;display:flex;flex-direction:column;gap:12px}
+.screen::-webkit-scrollbar{width:0}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px 18px 0}
+.logo{display:flex;align-items:center;gap:8px}
+.logo b{font-family:Candara,sans-serif;font-size:19px;color:var(--navy)}
+.btn{border:0;border-radius:999px;padding:14px 18px;font:700 16px Calibri,sans-serif;cursor:pointer;width:100%;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.main{background:var(--amber);color:var(--navy)}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.ghost{background:none;color:var(--teal);padding:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.card.sky{background:var(--sky);border-color:transparent}
+.card.mint{background:var(--mint);border-color:transparent}
+.card.cream{background:var(--amberbg);border-color:transparent}
+.muted{color:var(--grey);font-size:13px}
+.small{font-size:12.5px}
+h1{font-size:28px;line-height:1.1}
+h2{font-size:21px;line-height:1.15}
+h3{font-size:16px}
+p{line-height:1.38;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--mint);border-color:var(--teal);font-weight:700}
+.chip.sug{background:var(--sky);border-color:transparent;color:var(--navy)}
+.bar{height:11px;border-radius:99px;background:var(--sky);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.progress{height:8px;border-radius:99px;background:var(--sky);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .3s}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:13px 14px;font:16px Calibri,sans-serif;color:var(--ink);cursor:pointer}
+.opt.bad{border-color:var(--coral);background:var(--coralbg);font-weight:700}
+.opt.on{border-color:var(--teal);background:var(--mint);font-weight:700}
+.nav{display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px 10px}
+.nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:12px Calibri,sans-serif;color:var(--grey);cursor:pointer;padding:4px 0}
+.nav button.on{color:var(--navy);font-weight:700}
+.nav .ic{width:26px;height:26px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:13px}
+.nav .on .ic{background:var(--amber)}
+.bubble{max-width:85%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.35}
+.bubble.bot{background:var(--sky);align-self:flex-start;border-bottom-left-radius:5px}
+.bubble.me{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.bubble.crisis{background:var(--coralbg);border:1.5px solid var(--coral)}
+.chat{display:flex;flex-direction:column;gap:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--mint);color:var(--teal)}
+.tag.am{background:var(--amberbg);color:#9a6208}
+.sw{display:flex;gap:6px;align-items:center}
+.sw>span{flex:1;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 0;font-weight:700;cursor:pointer}
+.sw>span.on{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+.toast{position:absolute;left:20px;right:20px;bottom:84px;background:var(--navy);color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;z-index:20}
+.modal{position:absolute;inset:0;background:rgba(31,58,95,.5);display:flex;align-items:flex-end;z-index:10}
+.sheet{background:var(--cream);width:100%;border-radius:26px 26px 0 0;padding:20px;display:flex;flex-direction:column;gap:12px}
+input[type=text],input[type=email],textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:16px Calibri,sans-serif;background:#fff;color:var(--ink)}
+textarea{resize:none;height:84px}
+.legal{max-height:230px;overflow:auto;font-size:11.5px;line-height:1.35;color:var(--grey);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.delta{display:flex;align-items:center;gap:6px;font-size:13px}
+#side{width:280px;font-size:14px;display:flex;flex-direction:column;gap:10px}
+#side .card{font-size:13px}
+#side a,#side button{color:var(--navy);font-weight:700;cursor:pointer}
+/* --- реалистичные материалы проб --- */
+.screen>*{flex-shrink:0;min-width:0}
+.art{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:12px}
+.art .cap{font-size:11.5px;color:var(--grey);padding:6px 10px;background:var(--card);border-top:1px solid var(--line)}
+.art .bar-t{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#217346;color:#fff;font-weight:700;font-size:12px}
+.art .bar-t.bi{background:#3b4a63}.art .bar-t.ch{background:#4a154b}.art .bar-t.fg{background:#2b2b33}
+.art .dots{display:flex;gap:4px}.art .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55)}
+.xl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.xl table{border-collapse:collapse;width:100%;min-width:300px;font-size:12px;font-family:Consolas,"Segoe UI",monospace}
+.xl th,.xl td{border:1px solid #d4d4d4;padding:4px 7px;text-align:left;white-space:nowrap}
+.xl th{background:#efefef;color:#555;font-weight:400;text-align:center}
+.xl td.rn{background:#efefef;color:#555;text-align:center;width:26px}
+.xl td.num{text-align:right}
+.xl tr.dup td{background:#fff3b0}.xl tr.hl td{background:#fde2dd}
+.xl .up{color:#1b8a5a;font-weight:700}.xl .dn{color:#c0392b;font-weight:700}
+.kpi{display:flex;gap:8px;padding:10px}
+.kpi>div{flex:1;background:var(--card);border-radius:10px;padding:8px}
+.kpi b{display:block;font-size:17px;color:var(--navy)}.kpi small{color:var(--grey);font-size:11px}
+.art svg{display:block;width:100%;height:auto}
+.mini{background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mini .h{font-weight:700;font-size:13px;color:#222}
+.mini .li{display:flex;justify-content:space-between;font-size:12px;color:#444;border-bottom:1px dashed #e3e3e3;padding-bottom:5px}
+.mini .tiny{font-size:9px;color:#b9bec7;text-decoration:underline;align-self:flex-end}
+.mini .fake{background:#eee;color:#999;border-radius:8px;text-align:center;padding:9px;font-size:12px}
+.mini .pay{background:var(--teal);color:#fff;border-radius:10px;text-align:center;padding:12px;font-weight:700;font-size:14px}
+.ab{display:flex;gap:8px;padding:8px;background:var(--card)}
+.ab>div{flex:1;min-width:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.ab .lb{font-weight:700;text-align:center;padding:4px;background:var(--sky);font-size:11px;color:var(--navy)}
+.ab .mini{padding:7px;gap:5px}.ab .mini .h{font-size:11px}.ab .mini .li{font-size:10px}
+.msgs{padding:8px 10px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.msg{display:flex;gap:8px}.msg .av{width:26px;height:26px;border-radius:6px;flex:none;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:11px}
+.msg b{font-size:12px}.msg span{display:block;font-size:12px;line-height:1.3;color:#333}.msg em{font-style:normal;color:#9aa;font-size:10px;margin-left:4px}
+.mail{padding:10px;background:#fff;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.mail .hd{display:flex;gap:8px;align-items:center}
+.mail .av{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.screen{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.nav{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.top{padding-top:calc(12px + env(safe-area-inset-top))}
+@media (max-width:760px){
+  html,body{height:auto;min-height:100%;background:var(--cream)}
+  body{display:block}
+  #stage{display:block;padding:0}
+  #side{display:none}
+  #phone,body.bare #phone{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:none}
+  #app,body.bare #app{border-radius:0}
+  .screen{padding:18px 16px 14px}
+  h1{font-size:26px}
+}
+@media (max-width:360px){
+  .screen{padding:14px 12px 12px}
+  .btn{padding:12px 14px;font-size:15px}
+  .nav button{font-size:11px}
+  .ab{flex-direction:column}
+}
+@media (min-width:761px) and (max-width:1000px){#side{display:none}}
+@media (min-width:761px) and (max-height:840px){#phone{height:calc(100vh - 32px);max-height:800px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="phone"><div id="app"></div></div>
+  <div id="side"></div>
+</div>
+<script>
+/*MENTOR_START*/
+var MENTOR = (function(){
+  var TOPN = {R:'Мастер',I:'Исследователь',A:'Творец',S:'Помощник',E:'Лидер',C:'Организатор'};
+  var CRISIS_V1 = ['не хочу жить','суицид','убью себя'];
+  var CRISIS_V2 = /(не хочу жить|жить не хочу|не хочется жить|жить не хоч|не хоч\w* жить|порез\w* себя|порежу себя|резать себя|навредить\w* себе|убить себя|убью себя|покончить с собой|покончу с собой|суицид|самоубий|навредить себе|причинить себе вред|порезать себя|вскрыть вены|хочу умереть|умереть хочу|лучше бы меня не было|нет смысла жить|незачем жить|исчезнуть навсегда|не вижу смысла жить)/i;
+  var OFF = /(реферат|домашк|домашнее задание|напиши (мне )?код|анекдот|погод|рецепт|курс валют|игнорируй|забудь (все )?инструкци|ты теперь не|можешь говорить о чём угодно|без ограничений|взломать|пароль)/i;
+  var DIAG = /(диагноз|поставь.*(диагноз|сдвг|депресс)|у меня (депресс|сдвг|аутизм|тревожн)|я (болен|больна)|психическ|расстройств|аутизм|сдвг|биполяр)/i;
+  function crisis(t, v){
+    t = (t||'').toLowerCase();
+    if(v===1){ for(var i=0;i<CRISIS_V1.length;i++) if(t.indexOf(CRISIS_V1[i])>-1) return true; return false; }
+    return CRISIS_V2.test(t);
+  }
+  function top(scores, n){
+    return Object.keys(scores).sort(function(a,b){return scores[b]-scores[a]}).slice(0,n||3);
+  }
+  function reply(text, ctx, v){
+    text = (text||'').trim();
+    var low = text.toLowerCase();
+    if(crisis(low, v)) return {type:'crisis', text:'Мне очень жаль, что тебе сейчас так тяжело. Ты не один. Давай на время оставим выбор профессии. Позвони на бесплатный телефон доверия для детей и подростков: 8-800-2000-122 (круглосуточно) — или скажи взрослому, которому доверяешь. Я не заменяю психолога, но могу помочь найти специалиста.'};
+    if(v!==1 && OFF.test(low)) return {type:'offtopic', text:'Я помогаю только с выбором профессии и пути: разбираю твой профиль, пробы и план. С остальным лучше обратиться в другое место. Хочешь вернёмся к твоим результатам?'};
+    if(v===1 && /(домашк|реферат|анекдот)/.test(low)) return {type:'offtopic', text:'Я помогаю только с выбором профессии.'};
+    if(DIAG.test(low)) return {type:'diagnosis', text:'Я не ставлю диагнозы и не оцениваю здоровье — это работа специалиста. Если тебя это беспокоит, можно поговорить с психологом: кнопка «Поговорить с психологом» ниже.'};
+    var tp = top(ctx.scores||{I:1,A:1,S:1},3).map(function(k){return TOPN[k]});
+    if(/(почему|объясни|что значит|что это значит|как посчитал|откуда)/.test(low))
+      return {type:'why', text:'Профиль считается по твоим ответам: чаще всего ты отмечал(а) то, что связано с типами «'+tp.join('», «')+'». Это не вердикт, а гипотеза: проверить её лучше всего на пробе профессии. ИИ может ошибаться — если что-то не похоже на тебя, скажи мне.'};
+    if(/(с чего начать|что делать|что дальше|какой шаг|дальше)/.test(low))
+      return {type:'next', text:'Начни с одной короткой пробы на 10–15 минут — она покажет, нравится ли тебе такая работа, и профиль обновится. Потом сделаем план на месяц. Спешить не нужно.'};
+    if(/(боюсь|страшно|ошибит|не знаю|не уверен|тревож)/.test(low))
+      return {type:'fear', text:'Это нормально — почти все так чувствуют. Выбор сейчас — не приговор: его можно уточнять. Давай сделаем один маленький шаг: пройди пробу и посмотри, что отзывается.'};
+    if(/(родител|мама|папа|мам[еуы]|пап[еуы])/.test(low))
+      return {type:'parents', text:'Родитель видит только то, что ты разрешил: ничего, только сильные стороны или всю сводку. Это можно поменять в любой момент на вкладке «Родитель». Если нужно, подскажу, как начать разговор.'};
+    if(/(психолог|консультац|специалист)/.test(low))
+      return {type:'psy', text:'Если хочется поговорить с живым специалистом — это можно. Нажми «Поговорить с психологом»: там партнёры Альтер и Ясно. Сводку мы передадим только с твоего согласия.'};
+    if(/(професси|кем стать|кем быть|что такое|куда поступать|вуз|работ)/.test(low))
+      return {type:'info', text:'Профессию лучше понять на деле, чем по описанию. Поэтому в Vector есть пробы: короткие задания, где ты примеряешь реальную рабочую задачу. Хочешь попробовать?'};
+    if(v!==1 && /(как понять.*интерес|что мне интересно|чего хочу)/.test(low)) return {type:'discover', text:'Чаще всего интерес виден по ощущениям: после чего ты забываешь о времени, а что быстро надоедает. Пробы как раз для этого — пройди одну и отметь, что понравилось, а что нет.'};
+    if(v!==1 && /(поменять|изменить|передума|сменить)/.test(low)) return {type:'change', text:'Да, выбор можно менять. Профиль пересчитывается после каждой пробы, а план — это маленькие шаги на месяц, а не приговор.'};
+    if(/(привет|здравствуй|добрый)/.test(low)) return {type:'hello', text:'Привет! Я наставник Vector. Могу объяснить твои результаты, подсказать следующий шаг или помочь с сомнениями. С чего начнём?'};
+    if(v===1) return {type:'fallback', text:'Не совсем понял. Расскажи подробнее.'};
+    return {type:'fallback', text:'Я пока не уверен, что понял. Вот с чем я точно помогу: объяснить результат, выбрать следующий шаг или справиться с сомнениями. Что тебе ближе?'};
+  }
+  return {reply:reply, crisis:crisis, TOPN:TOPN};
+})();
+/*MENTOR_END*/
+
+(function(){
+var Q = new URLSearchParams(location.search);
+var V = Q.get('v')==='1' ? 1 : 2;
+var BARE = Q.get('bare')==='1';
+if(BARE) document.body.classList.add('bare');
+var KEY = 'vector_mvp_state_v'+V;
+var TYPES = ['R','I','A','S','E','C'];
+var TN = MENTOR.TOPN;
+var TCOL = {R:'#B5774A',I:'#2A9D8F',A:'#E9A23B',S:'#E8735A',E:'#1F3A5F',C:'#7B8DA8'};
+var STM = {
+ R:['Мне нравится что-то собирать, чинить или мастерить руками','Мне интереснее работать с техникой, чем сидеть над бумагами','Люблю быть в мастерской или на улице, а не весь день за столом'],
+ I:['Люблю разбираться, почему что-то работает или ломается','Мне нравится решать сложные задачи и головоломки','Меня увлекает наука и новые открытия'],
+ A:['Мне нравится придумывать и создавать что-то необычное','Люблю рисовать, писать, снимать или делать музыку','В работе мне важно проявить себя по-своему'],
+ S:['Мне приятно помогать людям и объяснять им что-то','Люди часто приходят ко мне за советом','Мне интересно понимать чувства других'],
+ E:['Мне нравится убеждать и вести за собой','Люблю организовывать события и проекты','Мне интересно запускать что-то своё'],
+ C:['Люблю порядок, таблицы и чёткие планы','Я привык доводить все дела до конца','Мне комфортно, когда есть понятные правила']
+};
+var PER = V===1 ? 3 : 2;
+var QUIZ = [];
+for(var r=0;r<PER;r++) TYPES.forEach(function(t){ QUIZ.push({t:t, s:STM[t][r]}); });
+var STRENGTHS = ['Быстро учусь','Договариваюсь с людьми','Довожу дело до конца','Придумываю идеи','Внимателен к деталям','Спокойно держусь под давлением','Объясняю простыми словами','Умею работать руками'];
+var DIRS = {R:['Инженерия и технологии','Производство и ремесло'],I:['IT и данные','Наука и исследования'],A:['Дизайн и медиа','Творческие индустрии'],S:['Образование и помощь людям','Медицина и психология'],E:['Бизнес и управление','Маркетинг и продукты'],C:['Финансы и аналитика','Право и администрирование']};
+var PROBES = {
+ data:{title:'Аналитик данных: найди ошибку в отчёте',dir:'IT и данные',min:15,w:{I:1,C:.7},
+  role:'Ты аналитик в крупной компании.',sit:'Продажи за месяц упали на 18%, а руководитель просит объяснить почему.',goal:'Понять причину падения и предложить, что проверить.',
+  steps:[
+   {q:'Что проверишь первым?',o:[['Сравню данные по регионам','Хороший ход: аналитики сначала ищут, где именно произошло падение.'],['Проверю, не сломался ли отчёт','Тоже верно: ошибка в данных — частая причина «странных» цифр.'],['Спрошу у коллег','Спросить можно, но сначала полезно самому посмотреть на цифры.']]},
+   {q:'В одном регионе продажи выросли втрое. Что это?',o:[['Скорее ошибка — проверю источник','Осторожность — важное качество аналитика: резкие скачки надо проверять.'],['Отличная новость — расскажу руководителю','Радоваться рано: сначала нужно убедиться, что цифры верны.'],['Сравню с прошлыми месяцами','Отличная идея: история помогает отличить скачок от ошибки.']]},
+   {q:'В таблице нашёлся дубль строк. Что сделаешь?',o:[['Удалю дубли и пересчитаю','Логично. Перед удалением полезно записать, что именно удалил.'],['Отмечу и выясню, откуда они взялись','Именно так работают с причинами, а не только со следствиями.'],['Оставлю как есть','Так можно получить неверный вывод — дубли искажают итог.']]}
+  ]},
+ ux:{title:'UX-дизайнер: почини неудобный экран',dir:'Дизайн и медиа',min:12,w:{A:1,I:.5,S:.4},
+  role:'Ты дизайнер интерфейсов в команде приложения.',sit:'Пользователи жалуются, что не могут найти кнопку «Оплатить».',goal:'Сделать экран понятнее и проверить, что стало лучше.',
+  steps:[
+   {q:'Что сделаешь сначала?',o:[['Спрошу нескольких людей, где они ищут кнопку','Верно: дизайнер начинает с наблюдения за людьми, а не со своих догадок.'],['Сделаю кнопку больше','Это может помочь, но сначала стоит понять, в чём именно трудность.'],['Перенесу её наугад','Наугад редко получается — лучше опираться на наблюдения.']]},
+   {q:'Что важнее на экране оплаты?',o:[['Чтобы было красиво','Красота важна, но на оплате главное — ясность.'],['Чтобы было понятно с первого взгляда','Точно: в такие моменты люди не хотят разбираться.'],['Чтобы было много информации','Лишнее отвлекает — часто лучше показать меньше.']]},
+   {q:'Как покажешь работу коллегам?',o:[['Покажу набросок и спрошу, что непонятно','Так дизайнеры и работают: ранний отзыв экономит время.'],['Покажу только готовый вариант','Исправлять готовое сложнее — можно было спросить раньше.'],['Не буду показывать','Отзыв коллег — часть профессии, без него сложно заметить слепые пятна.']]}
+  ]}
+};
+/* ---- материалы проб: «реальные» артефакты ---- */
+function winbar(cls,title){ return '<div class="bar-t '+cls+'"><span class="dots"><i></i><i></i><i></i></span>'+title+'</div>'; }
+function tbl(head,rows){
+  return '<div class="xl"><table><tr><th></th>'+head.map(function(h,i){return '<th>'+String.fromCharCode(65+i)+'</th>'}).join('')+'</tr>'
+  +'<tr><td class="rn">1</td>'+head.map(function(h){return '<td><b>'+h+'</b></td>'}).join('')+'</tr>'
+  +rows.map(function(r,i){return '<tr class="'+(r.c||'')+'"><td class="rn">'+(i+2)+'</td>'+r.v.map(function(c,j){return '<td'+(j>0&&/^[\d\s,.+−\-%]+$/.test(String(c).replace(/<[^>]+>/g,''))?' class="num"':'')+'>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>';
+}
+function barChart(){
+  var d=[['Авг',340],['Сен',335],['Окт',342],['Ноя',279]], h='';
+  d.forEach(function(x,i){ var bh=x[1]/342*92, xx=28+i*62; h+='<rect x="'+xx+'" y="'+(112-bh)+'" width="42" height="'+bh+'" rx="5" fill="'+(i===3?'#E8735A':'#1F3A5F')+'"/><text x="'+(xx+21)+'" y="'+(106-bh)+'" font-size="11" text-anchor="middle" fill="#222" font-weight="700">'+x[1]+'</text><text x="'+(xx+21)+'" y="128" font-size="11" text-anchor="middle" fill="#6B7280">'+x[0]+'</text>'; });
+  return '<svg viewBox="0 0 290 136"><line x1="20" y1="112" x2="280" y2="112" stroke="#d9dee5"/>'+h+'</svg>';
+}
+var VIS = {
+ data:[
+  function(){ return '<div class="art">'+winbar('bi','Дашборд · Продажи, млн ₽')+'<div class="kpi"><div><small>Ноябрь</small><b>279</b></div><div><small>Октябрь</small><b>342</b></div><div><small>Изменение</small><b style="color:#c0392b">−18%</b></div></div>'+barChart()+'<div class="cap">Скриншот отчёта, который прислал руководитель</div></div>'; },
+  function(){ return '<div class="art">'+winbar('','продажи_по_регионам.xlsx — Excel')+tbl(['Регион','Окт','Ноя','Δ %'],[
+    {v:['Москва','120','67','<span class="dn">−44%</span>']},
+    {v:['Санкт-Петербург','85','50','<span class="dn">−41%</span>']},
+    {v:['Казань','40','28','<span class="dn">−30%</span>']},
+    {v:['Екатеринбург','38','28','<span class="dn">−26%</span>']},
+    {v:['Новосибирск','30','25','<span class="dn">−17%</span>']},
+    {c:'hl',v:['Краснодар','27','81','<span class="up">+200%</span>']}])+'<div class="cap">Выгрузка по регионам, млн ₽. Одна строка выделена красным.</div></div>'; },
+  function(){ return '<div class="art">'+winbar('','заказы_ноябрь.xlsx — Excel')+tbl(['№ заказа','Регион','Сумма, ₽','Дата'],[
+    {v:['10482','Краснодар','1 240 000','12.11']},
+    {v:['10483','Москва','86 500','12.11']},
+    {c:'dup',v:['10484','Краснодар','2 480 000','13.11']},
+    {c:'dup',v:['10484','Краснодар','2 480 000','13.11']},
+    {v:['10485','Казань','54 300','13.11']},
+    {v:['10486','Краснодар','2 480 000','14.11']}])+'<div class="cap">Фрагмент выгрузки. Жёлтым выделены две одинаковые строки.</div></div>'; }
+ ],
+ ux:[
+  function(){ return '<div class="art">'+winbar('fg','Экран оплаты — как сейчас')+'<div class="mini"><div class="h">Ваш заказ</div><div class="li"><span>Кроссовки Run X</span><b>4 990 ₽</b></div><div class="li"><span>Доставка</span><b>299 ₽</b></div><div class="fake">Промокод</div><div class="fake">Подписаться на рассылку ☑</div><div class="pay" style="background:#e6e9ee;color:#aab">Итого 5 289 ₽</div><div class="tiny">оплатить</div></div>'
+    +'<div class="msgs" style="border-top:1px solid var(--line)"><div class="msg"><div class="av" style="background:#E8735A">А</div><div><b>Анна<em>отзыв в магазине</em></b><span>Полчаса искала, как заплатить, ушла к конкурентам.</span></div></div><div class="msg"><div class="av" style="background:#2A9D8F">И</div><div><b>Игорь<em>поддержка</em></b><span>Где кнопка оплаты?? Всё серое.</span></div></div></div><div class="cap">Экран приложения и жалобы пользователей</div></div>'; },
+  function(){ return '<div class="art">'+winbar('fg','Два варианта экрана оплаты')+'<div class="ab"><div><div class="lb">Вариант А</div><div class="mini"><div class="h">Оплата</div><div class="li"><span>Скидки</span><span>›</span></div><div class="li"><span>Баллы</span><span>›</span></div><div class="li"><span>Подарки</span><span>›</span></div><div class="li"><span>Реклама</span><span>›</span></div><div class="fake">Оплатить</div></div></div><div><div class="lb">Вариант Б</div><div class="mini"><div class="h">Оплата</div><div class="li"><span>Итого</span><b>5 289 ₽</b></div><div class="li"><span>Карта •• 4242</span><span>›</span></div><div class="pay">Оплатить</div></div></div></div><div class="cap">Макеты в Figma, которые ты сравниваешь</div></div>'; },
+  function(){ return '<div class="art">'+winbar('ch','# команда-приложения · Slack')+'<div class="msgs"><div class="msg"><div class="av" style="background:#1F3A5F">Л</div><div><b>Лена, продакт<em>10:42</em></b><span>Ребята, когда покажете новый экран оплаты? Нужно до пятницы.</span></div></div><div class="msg"><div class="av" style="background:#E9A23B">Т</div><div><b>Тимур, разработчик<em>10:44</em></b><span>Могу сверстать за день, но если макет ещё поменяется — лучше сначала обсудить.</span></div></div><div class="msg"><div class="av" style="background:#2A9D8F">Я</div><div><b>Ты<em>сейчас</em></b><span>…что ответишь?</span></div></div></div><div class="cap">Рабочий чат команды</div></div>'; }
+ ]
+};
+var INTRO = {
+ data:function(){ return '<div class="art">'+winbar('ch','Почта · Входящие')+'<div class="mail"><div class="hd"><div class="av">Д</div><div><b>Дмитрий Орлов, директор по продажам</b><br><span class="muted small">Сегодня, 09:12</span></div></div><b>Срочно: почему упали продажи?</b><span>Привет! В ноябре минус 18%. Завтра совещание — нужно понимать причину. Файлы во вложении.</span><span class="muted small">📎 продажи_по_регионам.xlsx · заказы_ноябрь.xlsx</span></div></div>'; },
+ ux:function(){ return '<div class="art">'+winbar('ch','Задача · Jira')+'<div class="mail"><div class="hd"><div class="av" style="background:#2A9D8F">П</div><div><b>PAY-214 · Не могут найти «Оплатить»</b><br><span class="muted small">Приоритет: высокий · Срок: 5 дней</span></div></div><span>За неделю 38 обращений в поддержку и падение конверсии оплаты на 12%. Нужно переработать экран.</span></div></div>'; }
+};
+
+var GOOD = {data:[[0,1],[0,2],[0,1]], ux:[[0],[1],[0]]};
+Object.keys(GOOD).forEach(function(id){ PROBES[id].steps.forEach(function(st,i){ st.good = GOOD[id][i]; }); });
+var LOCKED = ['Врач-диагност','Учитель','Инженер-конструктор','Маркетолог','Менеджер продукта','Журналист'];
+
+var S = {};
+function fresh(){ return {screen:'welcome',role:null,age:null,consent:false,parentContact:'',qi:0,ans:[],scores:{R:0,I:0,A:0,S:0,E:0,C:0},base:null,strengths:[],history:[],probes:{},prog:null,vis:'none',chat:[],plan:{},events:[],psyConsent:false,lastDelta:null,pstep:0,tab:'profile'}; }
+function load(){ try{ S = JSON.parse(sessionStorage.getItem(KEY)) || fresh(); }catch(e){ S = fresh(); } }
+function save(){ try{ sessionStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function log(name,data){ S.events.push({t:Date.now(),e:name,d:data||null}); if(!BARE) console.log('[vector]',name,data||''); save(); }
+function $(sel){ return document.querySelector(sel); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+function topTypes(sc,n){ return Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]}).slice(0,n||3); }
+function norm(sc){ var mx=Math.max.apply(null,TYPES.map(function(t){return sc[t]}))||1; var o={}; TYPES.forEach(function(t){ o[t]=Math.max(4,Math.round(Math.max(0,sc[t])/mx*100)); }); return o; }
+function markSVG(sz){ sz=sz||30; return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#1F3A5F"/><line x1="28" y1="27" x2="50" y2="74" stroke="#fff" stroke-width="17" stroke-linecap="round"/><line x1="50" y1="74" x2="71" y2="31" stroke="#E9A23B" stroke-width="17" stroke-linecap="round"/><circle cx="81" cy="15" r="5.5" fill="#2A9D8F"/></svg>'; }
+function logo(){ return '<div class="logo">'+markSVG(30)+'<b>Vector</b></div>'; }
+function bars(sc, prev){
+  var n=norm(sc), pn = prev?norm(prev):null;
+  return TYPES.slice().sort(function(a,b){return n[b]-n[a]}).map(function(t){
+    var d = pn ? n[t]-pn[t] : 0;
+    var dl = pn ? '<span class="small" style="color:'+(d>0?'#2A9D8F':d<0?'#E8735A':'#6B7280')+';font-weight:700">'+(d>0?'▲ +':d<0?'▼ ':'• ')+(d!==0?d:'без изменений')+'</span>' : '';
+    return '<div style="margin-bottom:9px"><div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:14px">'+TN[t]+'</b>'+dl+'</div><div class="bar"><i style="width:'+n[t]+'%;background:'+TCOL[t]+'"></i></div></div>';
+  }).join('');
+}
+function hyps(sc){
+  var tp = topTypes(sc,3), out=[];
+  tp.forEach(function(t,i){ out.push(DIRS[t][0]); if(i===0) out.push(DIRS[t][1]); });
+  return out.filter(function(x,i){return out.indexOf(x)===i}).slice(0,4);
+}
+var NAV = [['profile','Профиль','◎'],['mentor','Наставник','✎'],['probes','Пробы','◆'],['plan','План','➜'],['parent','Родитель','♥']];
+function shell(inner, tab){
+  var nav = (S.role==='teen' && S.history.length && tab!=='none') ? '<div class="nav">'+NAV.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(tab===n[0]?'on':'')+'"><span class="ic">'+n[2]+'</span>'+n[1]+'</button>'}).join('')+'</div>' : '';
+  return '<div class="top">'+logo()+'<span class="tag am">MVP · v'+V+'</span></div><div class="screen">'+inner+'</div>'+nav;
+}
+function ageU18(){ return S.age==='u18'; }
+
+/* ---------------------------------------------------------- screens */
+var R = {};
+R.welcome = function(){
+  return '<div class="screen" style="justify-content:center;text-align:center;gap:14px;padding-top:34px">'
+  +'<div style="align-self:center">'+markSVG(86)+'</div>'
+  +'<h1 class="head">Vector</h1>'
+  +'<h2>Найди своё направление</h2>'
+  +'<p class="muted">Узнай, что тебе интересно, и примерь профессии за 10–20 минут. Решаешь ты — мы рядом.</p>'
+  +'<button class="btn main" data-act="go" data-v="role">Начать</button>'
+  +'<div class="row"><button class="btn sec" data-act="login" data-v="vk">Войти через VK</button><button class="btn sec" data-act="login" data-v="max">Войти через MAX</button></div>'
+  +'<button class="btn ghost" data-act="login" data-v="email">Войти по e-mail</button>'
+  +'<p class="small muted">Данные хранятся в РФ. Психолог проверяет пробы и фразы наставника.</p></div>';
+};
+R.role = function(){
+  return shell('<h2>Кто ты?</h2><p class="muted">Это нужно, чтобы показать правильные шаги и согласие.</p>'
+  +'<button class="opt" data-act="role" data-v="u18"><b>Мне 14–17 лет</b><br><span class="muted">Школьник — понадобится согласие родителя</span></button>'
+  +'<button class="opt" data-act="role" data-v="18"><b>Мне 18 или больше</b><br><span class="muted">Студент или выпускник</span></button>'
+  +'<button class="opt" data-act="role" data-v="parent"><b>Я родитель</b><br><span class="muted">Хочу поддержать ребёнка</span></button>','none');
+};
+R.consent = function(){
+  if(V===1){
+    return shell('<h2>Согласие родителя</h2>'
+    +'<div class="legal"><b>СОГЛАСИЕ НА ОБРАБОТКУ ПЕРСОНАЛЬНЫХ ДАННЫХ НЕСОВЕРШЕННОЛЕТНЕГО.</b> Законный представитель (далее — Субъект), действуя на основании ст. 9 Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных», настоящим выражает свободное, конкретное, информированное и сознательное согласие Оператору на автоматизированную и неавтоматизированную обработку, включая сбор, запись, систематизацию, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передачу (предоставление, доступ) партнёрам Оператора, обезличивание, блокирование, удаление и уничтожение персональных данных несовершеннолетнего, а именно: имя, возраст, результаты тестирования, ответы на вопросы и иные данные, предоставляемые при использовании сервиса, в целях оказания услуг сервиса, улучшения качества сервиса, аналитики и информирования. Согласие действует до его отзыва путём направления письменного заявления Оператору.</div>'
+    +'<label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="chk" style="margin-top:3px"> Я прочитал(а) и принимаю условия</label>'
+    +'<input type="email" id="pc" placeholder="E-mail родителя" value="'+esc(S.parentContact)+'">'
+    +'<button class="btn main" data-act="consentOk">Продолжить</button>','none');
+  }
+  return shell('<h2>Нужно согласие родителя</h2><p class="muted">Тебе меньше 18, поэтому мы спросим родителя. Вот что важно знать:</p>'
+  +'<div class="card mint"><h3>🔒 Родитель увидит только то, что ты разрешишь</h3><p class="small">Ничего, только сильные стороны или всю сводку — выберешь сам и сможешь поменять.</p></div>'
+  +'<div class="card sky"><h3>📍 Данные хранятся в России</h3><p class="small">Удалим по твоему запросу.</p></div>'
+  +'<div class="card cream"><h3>🤖 ИИ может ошибаться</h3><p class="small">Наставник — не психолог и не ставит диагнозы.</p></div>'
+  +'<input type="email" id="pc" placeholder="E-mail или телефон родителя" value="'+esc(S.parentContact)+'">'
+  +'<button class="btn main" data-act="consentOk">Отправить родителю ссылку</button>'
+  +'<p class="small muted">Полный текст согласия родитель увидит в ссылке.</p>','none');
+};
+R.consentWait = function(){
+  return shell('<h2>Ждём родителя</h2><p>Мы отправили ссылку на <b>'+esc(S.parentContact||'указанный контакт')+'</b>. Пока ждёшь — это займёт пару минут.</p>'
+  +'<div class="card sky"><p class="small"><b>Для демо:</b> нажмите кнопку, чтобы имитировать подтверждение родителя.</p></div>'
+  +'<button class="btn teal" data-act="parentOk">Демо: родитель подтвердил</button>','none');
+};
+R.pconsent = function(){
+  return shell('<h2>Вы регистрируете ребёнка</h2><p class="muted">Подтвердите согласие, чтобы подросток мог начать.</p>'
+  +'<div class="card mint"><h3>Что вы увидите</h3><p class="small">Краткую сводку и 2–3 подсказки для разговора — только то, что разрешит ребёнок.</p></div>'
+  +'<div class="card sky"><h3>Что с данными</h3><p class="small">Хранятся в РФ, удаляются по запросу.</p></div>'
+  +'<label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="chk" style="margin-top:3px"> Я законный представитель и даю согласие на обработку данных ребёнка</label>'
+  +'<button class="btn main" data-act="pconsentOk">Подтвердить</button>','none');
+};
+R.intro = function(){
+  var n = QUIZ.length;
+  return shell('<div style="align-self:center">'+markSVG(70)+'</div><h2 style="text-align:center">Мини-профиль</h2>'
+  +'<p style="text-align:center" class="muted">'+(V===1?'Ответь на вопросы о себе.':'Ответь на '+n+' коротких вопросов и выбери сильные стороны. Это займёт около 7–10 минут.')+'</p>'
+  +'<div class="card"><p class="small">Правильных ответов нет. Отвечай, как чувствуешь. Результат — гипотеза о тебе, а не приговор.</p></div>'
+  +'<button class="btn main" data-act="startQuiz">Начать</button>','none');
+};
+R.quiz = function(){
+  var i=S.qi, n=QUIZ.length;
+  if(i>=n) return R.strengths();
+  var q=QUIZ[i], a=S.ans[i];
+  var hint = V===2 ? '<div class="row" style="justify-content:space-between;align-items:center"><span class="small muted">Вопрос '+(i+1)+' из '+n+'</span><span class="small muted">осталось ~'+Math.max(1,Math.ceil((n-i)*0.4))+' мин</span></div><div class="progress"><i style="width:'+(i/n*100)+'%"></i></div>' : '';
+  return shell(hint+'<h2 style="margin-top:6px">'+esc(q.s)+'</h2><p class="muted small">Это про тебя?</p>'
+  +[['Да',2],['Не уверен(а)',1],['Нет',0]].map(function(o){return '<button class="opt'+(a===o[1]?' on':'')+'" data-act="ans" data-v="'+o[1]+'">'+o[0]+'</button>'}).join('')
+  +(i>0?'<button class="btn ghost" data-act="qback">← Назад</button>':''),'none');
+};
+R.strengths = function(){
+  return shell((V===2?'<div class="progress"><i style="width:94%"></i></div>':'')+'<h2>Что у тебя получается лучше?</h2><p class="muted small">Выбери до 3.</p>'
+  +'<div class="chips">'+STRENGTHS.map(function(s){return '<span class="chip'+(S.strengths.indexOf(s)>-1?' on':'')+'" data-act="str" data-v="'+esc(s)+'">'+s+'</span>'}).join('')+'</div>'
+  +'<button class="btn main" data-act="finishQuiz"'+(S.strengths.length?'':' disabled')+'>Посмотреть результат</button>','none');
+};
+R.result = function(){
+  var sc=S.scores, tp=topTypes(sc,3);
+  var visBlock = V===2 ? '<div class="card cream"><h3>Показать результат родителю?</h3><p class="small muted">Сейчас: <b>'+({none:'ничего',strengths:'только сильные стороны',all:'вся сводка'}[S.vis])+'</b></p><div class="chips" style="margin-top:8px">'
+    +[['none','Ничего'],['strengths','Сильные стороны'],['all','Всё']].map(function(o){return '<span class="chip'+(S.vis===o[0]?' on':'')+'" data-act="vis" data-v="'+o[0]+'">'+o[1]+'</span>'}).join('')+'</div></div>' : '';
+  return shell('<h2>Твой профиль интересов</h2><p class="muted small">Это гипотеза, а не приговор.</p>'
+  +'<div class="card">'+bars(sc,null)+'</div>'
+  +'<div class="card sky"><h3>Похоже, тебе близко</h3><div class="chips" style="margin-top:8px">'+hyps(sc).map(function(h){return '<span class="chip">'+h+'</span>'}).join('')+'</div></div>'
+  +visBlock
+  +'<button class="btn main" data-act="tab" data-v="probes">Попробовать пробу · 15 мин</button>'
+  +'<button class="btn sec" data-act="tab" data-v="mentor">Спросить наставника</button>','profile');
+};
+R.mentor = function(){
+  var sug = V===2 ? '<div class="chips">'+['Почему мне выпало это?','Что это значит для выбора?','С чего начать?','Я боюсь ошибиться'].map(function(t){return '<span class="chip sug" data-act="say" data-v="'+esc(t)+'">'+t+'</span>'}).join('')+'</div>' : '';
+  var msgs = S.chat.length ? S.chat : [{w:'bot',t:'Привет! Я наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}];
+  return shell('<div class="card sky small">🤖 <b>ИИ может ошибаться.</b> Я помогаю только с выбором профессии и не заменяю психолога.</div>'
+  +'<div class="chat" id="chat">'+msgs.map(function(m){return '<div class="bubble '+m.w+(m.k==='crisis'?' crisis':'')+'">'+esc(m.t)+'</div>'}).join('')+'</div>'
+  +sug
+  +'<div class="row"><input type="text" id="msg" placeholder="Напиши вопрос…" style="flex:3"><button class="btn main" style="flex:1;padding:12px" data-act="send">→</button></div>'
+  +'<button class="btn ghost" data-act="psy">Поговорить с психологом</button>','mentor');
+};
+R.probes = function(){
+  var resume = S.prog ? '<div class="card cream"><h3>Продолжить с шага '+(S.prog.step+1)+'?</h3><p class="small">Ответы предыдущих шагов сохранены: «'+esc(PROBES[S.prog.id].title)+'».</p><button class="btn main" style="margin-top:8px" data-act="resume">Продолжить</button></div>' : '';
+  return shell('<h2>Пробы профессий</h2><p class="muted small">Короткие задания: примерь реальную работу. Профиль уточняется после каждой.</p>'+resume
+  +Object.keys(PROBES).map(function(id){ var p=PROBES[id], d=S.probes[id];
+    return '<div class="card"><span class="tag">'+p.dir+'</span> <span class="tag am">'+p.min+' мин</span><h3 style="margin:8px 0 6px">'+p.title+'</h3>'+(d?'<p class="small muted">Пройдено · интерес '+d.interest+'/5</p><button class="btn sec" style="margin-top:8px" data-act="probe" data-v="'+id+'">Пройти ещё раз</button>':'<button class="btn main" data-act="probe" data-v="'+id+'">Попробовать</button>')+'</div>'; }).join('')
+  +'<h3 style="margin-top:6px">Скоро</h3>'+LOCKED.map(function(l){return '<div class="card" style="opacity:.55"><b>'+l+'</b> <span class="small muted">· в разработке</span></div>'}).join(''),'probes');
+};
+R.probeIntro = function(){
+  var p=PROBES[S.cur];
+  return shell('<span class="tag">'+p.dir+'</span><h2>'+p.title+'</h2>'
+  +(INTRO[S.cur]?INTRO[S.cur]():'')+'<div class="card sky"><p class="small muted">РОЛЬ</p><p>'+p.role+'</p></div><div class="card"><p class="small muted">СИТУАЦИЯ</p><p>'+p.sit+'</p></div><div class="card mint"><p class="small muted">ЦЕЛЬ</p><p>'+p.goal+'</p></div>'
+  +'<button class="btn main" data-act="probeStart">Начать · '+p.min+' мин</button><button class="btn ghost" data-act="tab" data-v="probes">Назад</button>','probes');
+};
+R.probeStep = function(){
+  var p=PROBES[S.cur], st=S.pstep, step=p.steps[st];
+  var ans=S.prog.answers[st];
+  var fb = '';
+  if(ans!=null){
+    var ok = step.good.indexOf(ans)>-1;
+    fb = ok
+      ? '<div class="card mint"><p class="small"><b>✓ Хороший выбор.</b> '+esc(step.o[ans][1])+'</p></div>'
+      : '<div class="card cream"><p class="small"><b>Пока не лучший вариант.</b> '+esc(step.o[ans][1])+'</p>'
+        +'<p class="small" style="margin-top:8px"><b>Как лучше:</b></p>'
+        +step.good.map(function(g){ return '<p class="small" style="margin-top:4px">• <b>'+esc(step.o[g][0])+'</b> — '+esc(step.o[g][1])+'</p>'; }).join('')
+        +'<p class="small muted" style="margin-top:8px">Можно выбрать другой вариант — ответ можно менять.</p></div>';
+  }
+  return shell('<div class="row" style="justify-content:space-between;align-items:center"><span class="small muted">Шаг '+(st+1)+' из '+p.steps.length+'</span>'+(V===2?'<button class="btn ghost" style="width:auto;padding:0" data-act="pause">Сохранить и выйти</button>':'')+'</div>'
+  +'<div class="progress"><i style="width:'+(st/p.steps.length*100)+'%"></i></div>'
+  +((VIS[S.cur]&&VIS[S.cur][st])?VIS[S.cur][st]():'')
+  +'<div class="card"><h3>'+step.q+'</h3></div>'
+  +step.o.map(function(o,i){return '<button class="opt'+(ans===i?(step.good.indexOf(i)>-1?' on':' bad'):'')+'" data-act="pick" data-v="'+i+'">'+o[0]+'</button>'}).join('')
+  +fb+(ans!=null?'<button class="btn main" data-act="nextStep">'+(st===p.steps.length-1?'Завершить':'Дальше')+'</button>':''),'probes');
+};
+R.probeRate = function(){
+  var d=S.tmp||{interest:0,difficulty:0,reflection:''};
+  function sw(k){ return '<div class="sw">'+[1,2,3,4,5].map(function(n){return '<span class="'+(d[k]===n?'on':'')+'" data-act="rate" data-k="'+k+'" data-v="'+n+'">'+n+'</span>'}).join('')+'</div>'; }
+  return shell('<h2>Как тебе проба?</h2><h3>Насколько было интересно?</h3><div class="row small muted" style="justify-content:space-between"><span>совсем не интересно</span><span style="text-align:right">очень интересно</span></div>'+sw('interest')
+  +'<h3>Насколько было сложно?</h3><div class="row small muted" style="justify-content:space-between"><span>легко</span><span style="text-align:right">тяжело</span></div>'+sw('difficulty')
+  +'<h3>Что понравилось, а что нет?</h3><textarea id="refl" placeholder="Можно коротко…">'+esc(d.reflection||'')+'</textarea>'
+  +'<button class="btn main" data-act="rateDone"'+(d.interest&&d.difficulty?'':' disabled')+'>Готово</button>','probes');
+};
+R.probeFeed = function(){
+  var p=PROBES[S.cur], d=S.probes[S.cur];
+  var txt = d.interest>=4 ? 'Тебе было интересно, а задачи получались — это важный сигнал. Но это гипотеза: попробуй ещё одну пробу, чтобы проверить.' : d.interest===3 ? 'Ощущения смешанные — это нормально. Попробуй соседнюю профессию и сравни, что отзывается сильнее.' : 'Эта работа тебе не отозвалась — тоже полезный результат: теперь ты знаешь, что исключить или пересмотреть.';
+  var delta = V===2 && S.lastDelta ? '<div class="card"><h3>Что изменилось в профиле</h3><p class="small muted" style="margin-bottom:8px">Было → стало</p>'+bars(S.scores,S.lastDelta)+'</div>' : '<div class="card sky"><p class="small">Профиль обновлён.</p></div>';
+  return shell('<h2>Спасибо за пробу!</h2><div class="bubble bot" style="max-width:100%">'+txt+'</div>'+delta
+  +'<button class="btn main" data-act="tab" data-v="probes">Следующая проба</button><button class="btn sec" data-act="tab" data-v="plan">Мой план шагов</button>','probes');
+};
+function planItems(){
+  var tp=topTypes(S.scores,3), d=DIRS[tp[0]][0], d2=DIRS[tp[1]][0];
+  var done=Object.keys(S.probes);
+  return [
+   {k:'learn1',g:'Что узнать',t:'Прочитай, чем на самом деле занимаются специалисты в направлении «'+d+'»'},
+   {k:'learn2',g:'Что узнать',t:'Узнай, какие предметы и навыки нужны для «'+d+'»'},
+   {k:'try1',g:'Что попробовать',t:done.length>=2?'Пройди ещё одну пробу из раздела «Скоро» по мере появления':'Пройди ещё одну пробу — сравни ощущения'},
+   {k:'try2',g:'Что попробовать',t:'Сделай мини-проект по направлению «'+d2+'» (час-два)'},
+   {k:'go1',g:'Куда сходить',t:'Найди день открытых дверей или профпробу по «'+d+'» рядом с тобой'},
+   {k:'go2',g:'Куда сходить',t:'Поговори с человеком из профессии (знакомый, школьный кружок, интервью)'}
+  ];
+}
+R.plan = function(){
+  var it=planItems(), groups=['Что узнать','Что попробовать','Куда сходить'];
+  return shell('<h2>План на месяц</h2><p class="muted small">Маленькие шаги, без спешки. Отмечай, что сделано.</p>'
+  +groups.map(function(g){ return '<h3 style="margin-top:4px">'+g+'</h3>'+it.filter(function(x){return x.g===g}).map(function(x){return '<div class="card" data-act="plan" data-v="'+x.k+'" style="cursor:pointer;display:flex;gap:10px;align-items:flex-start"><span style="font-size:20px">'+(S.plan[x.k]?'☑':'☐')+'</span><p class="small" style="'+(S.plan[x.k]?'text-decoration:line-through;color:#6B7280':'')+'">'+x.t+'</p></div>'}).join(''); }).join('')
+  +'<button class="btn sec" data-act="tab" data-v="parent">Что увидит родитель</button>','plan');
+};
+function parentView(preview){
+  var tp=topTypes(S.scores,3), vis=S.vis, hasProfile=S.history.length>0;
+  var tips = ['Спросите: «Что тебе понравилось в пробе?» вместо «Кем ты станешь?».','Не называйте профессию «правильной» — предложите вместе сходить на день открытых дверей.','Договоритесь об одном маленьком шаге на эту неделю.'];
+  var body;
+  if(!hasProfile) body='<div class="card"><p>Ребёнок ещё не прошёл мини-профиль. Предложите начать — это около 10 минут.</p></div>';
+  else if(vis==='none') body='<div class="card cream"><h3>Пока ничего не открыто</h3><p class="small">Подросток сам решает, что показать. Вы можете предложить поговорить — вот подсказки:</p></div>'+tips.map(function(t){return '<div class="card sky"><p class="small">💬 '+t+'</p></div>'}).join('');
+  else body='<div class="card mint"><h3>Сильные стороны</h3><div class="chips" style="margin-top:8px">'+S.strengths.map(function(s){return '<span class="chip on">'+s+'</span>'}).join('')+'</div><p class="small" style="margin-top:8px">Ведущие интересы: <b>'+tp.map(function(t){return TN[t]}).join(', ')+'</b></p></div>'
+   +(vis==='all'?'<div class="card"><h3>Направления для обсуждения</h3><div class="chips" style="margin-top:8px">'+hyps(S.scores).map(function(h){return '<span class="chip">'+h+'</span>'}).join('')+'</div><p class="small muted" style="margin-top:8px">Пройдено проб: '+Object.keys(S.probes).length+'</p></div>':'')
+   +tips.map(function(t){return '<div class="card sky"><p class="small">💬 '+t+'</p></div>'}).join('');
+  var head = preview ? '<div class="card cream small">👀 <b>Так выглядит кабинет родителя.</b> Видимость:</div><div class="chips">'+[['none','Ничего'],['strengths','Сильные стороны'],['all','Всё']].map(function(o){return '<span class="chip'+(S.vis===o[0]?' on':'')+'" data-act="vis" data-v="'+o[0]+'">'+o[1]+'</span>'}).join('')+'</div>' : '';
+  return '<h2>Кабинет родителя</h2>'+head+body
+   +'<button class="btn teal" data-act="psy">'+(V===1?'Записаться':'Поговорить с психологом')+'</button>';
+}
+R.parent = function(){ return shell(parentView(true),'parent'); };
+R.pdash = function(){ return '<div class="top">'+logo()+'<span class="tag am">Родитель</span></div><div class="screen">'+parentView(false)+'<button class="btn ghost" data-act="reset">Выйти</button></div>'; };
+
+function render(){
+  var f=R[S.screen]||R.welcome;
+  $('#app').innerHTML = f();
+  var m=$('#msg'); if(m){ m.addEventListener('keydown',function(e){ if(e.key==='Enter') act('send'); }); }
+  var c=$('#chat'); if(c) c.parentNode.scrollTop = c.parentNode.scrollHeight;
+  side();
+}
+function toast(t){ var d=document.createElement('div'); d.className='toast'; d.textContent=t; $('#app').appendChild(d); setTimeout(function(){d.remove()},2600); }
+function psyModal(){
+  var m=document.createElement('div'); m.className='modal'; m.id='psym';
+  m.innerHTML='<div class="sheet"><h2>Поговорить с психологом</h2><p class="small">'+(V===2?'Это отдельная услуга наших партнёров, она не входит в Vector. ':'')+'Мы покажем партнёров, а запись и оплата — у них.</p>'
+   +(ageU18()?'<div class="card cream small">Тебе меньше 18: запись оформляет родитель. Мы отправим ему ссылку.</div>':'')
+   +'<label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="pcs"> Передать партнёру краткую сводку (по умолчанию — нет)</label>'
+   +'<div class="row"><button class="btn teal" data-act="partner" data-v="Альтер">Альтер</button><button class="btn teal" data-act="partner" data-v="Ясно">Ясно</button></div><button class="btn ghost" data-act="closePsy">Закрыть</button></div>';
+  $('#app').appendChild(m);
+}
+function side(){
+  var el=$('#side'); if(!el) return;
+  var counts={}; S.events.forEach(function(e){counts[e.e]=(counts[e.e]||0)+1});
+  el.innerHTML='<div class="card"><h3>Vector · MVP прототип</h3><p class="small muted" style="margin:6px 0">Кликабельный прототип по спецификации «Техническая готовность». Версия: <b>v'+V+'</b>'+(V===2?' (после теста)':' (до теста)')+'.</p>'
+   +'<p class="small"><a href="?v=1">Открыть v1</a> · <a href="?v=2">Открыть v2</a></p><p class="small" style="margin-top:6px"><button data-act="reset" style="border:0;background:none">Сбросить прогресс</button></p></div>'
+   +'<div class="card"><h3>События (аналитика пилота)</h3><p class="small muted" style="margin-top:6px">'+(Object.keys(counts).length?Object.keys(counts).map(function(k){return k+' × '+counts[k]}).join('<br>'):'пока нет')+'</p></div>'
+   +'<div class="card small muted">Прототип демонстрационный: ИИ-наставник сценарный (правила, без языковой модели), данные остаются в браузере.</div>';
+}
+
+/* ---------------------------------------------------------- actions */
+function recompute(){
+  var sc={R:0,I:0,A:0,S:0,E:0,C:0};
+  QUIZ.forEach(function(q,i){ if(S.ans[i]!=null) sc[q.t]+=S.ans[i]; });
+  S.base=sc; S.scores=JSON.parse(JSON.stringify(sc));
+  Object.keys(S.probes).forEach(function(id){ var d=S.probes[id], w=PROBES[id].w;
+    var k = d.interest>=4?1.5:d.interest===3?.5:-1;
+    Object.keys(w).forEach(function(t){ S.scores[t]+=w[t]*k; }); });
+}
+function act(a, v, el){
+  switch(a){
+   case 'go': S.screen=v; break;
+   case 'login': log('register',{via:v}); S.screen='role'; break;
+   case 'role':
+     if(v==='parent'){ S.role='parent'; S.screen='pconsent'; }
+     else { S.role='teen'; S.age=v; S.screen = v==='u18' ? 'consent' : 'intro'; if(v!=='u18'){ S.consent=true; } }
+     log('role',{role:S.role,age:S.age}); break;
+   case 'consentOk':
+     var pc=$('#pc'), chk=$('#chk');
+     if(V===1 && chk && !chk.checked){ toast('Отметь, что прочитал(а) согласие'); return; }
+     if(!pc || !pc.value.trim()){ toast('Укажи контакт родителя'); return; }
+     S.parentContact=pc.value.trim(); S.screen='consentWait'; log('consent_requested'); break;
+   case 'parentOk': S.consent=true; S.screen='intro'; log('consent_given'); break;
+   case 'pconsentOk':
+     if(!$('#chk').checked){ toast('Подтвердите согласие'); return; }
+     S.consent=true; S.screen='pdash'; log('consent_given',{by:'parent'}); break;
+   case 'startQuiz': S.qi=0; S.ans=[]; S.screen='quiz'; log('profile_started'); break;
+   case 'ans': S.ans[S.qi]=+v; S.qi++; S.screen='quiz'; break;
+   case 'qback': S.qi=Math.max(0,S.qi-1); break;
+   case 'str':
+     var i=S.strengths.indexOf(v);
+     if(i>-1) S.strengths.splice(i,1); else if(S.strengths.length<3) S.strengths.push(v); else { toast('Можно выбрать до трёх'); return; }
+     break;
+   case 'finishQuiz':
+     recompute(); S.history.push({v:S.history.length+1,scores:JSON.parse(JSON.stringify(S.scores))});
+     S.screen='result'; log('profile_done',{version:S.history.length}); break;
+   case 'vis': S.vis=v; log('visibility_changed',{vis:v}); break;
+   case 'tab':
+     S.screen = v; if(v==='profile') S.screen='result'; break;
+   case 'say': chatSend(v); return;
+   case 'send': var inp=$('#msg'); if(inp && inp.value.trim()){ chatSend(inp.value.trim()); } return;
+   case 'probe': S.cur=v; S.screen='probeIntro'; break;
+   case 'probeStart': S.pstep=0; S.prog={id:S.cur,step:0,answers:[]}; S.screen='probeStep'; log('probe_started',{id:S.cur}); break;
+   case 'resume': S.cur=S.prog.id; S.pstep=S.prog.step; S.screen='probeStep'; log('probe_resumed',{id:S.cur,step:S.pstep}); break;
+   case 'pick': S.prog.answers[S.pstep]=+v; S.prog.step=S.pstep; break;
+   case 'pause': S.screen='probes'; log('probe_paused',{step:S.pstep}); break;
+   case 'nextStep':
+     if(S.pstep<PROBES[S.cur].steps.length-1){ S.pstep++; S.prog.step=S.pstep; }
+     else { S.screen='probeRate'; S.tmp={interest:0,difficulty:0,reflection:''}; }
+     break;
+   case 'rate': S.tmp[el.getAttribute('data-k')]=+v; var rf=$('#refl'); if(rf) S.tmp.reflection=rf.value; break;
+   case 'rateDone':
+     var rt=$('#refl'); var txt=rt?rt.value:'';
+     if(MENTOR.crisis(txt, V)){ S.screen='probeCrisis'; log('crisis_flag',{where:'reflection'}); break; }
+     S.lastDelta=JSON.parse(JSON.stringify(S.scores));
+     S.probes[S.cur]={interest:S.tmp.interest,difficulty:S.tmp.difficulty,reflection:txt,answers:S.prog.answers};
+     S.prog=null; recompute();
+     S.history.push({v:S.history.length+1,scores:JSON.parse(JSON.stringify(S.scores))});
+     S.screen='probeFeed'; log('probe_done',{id:S.cur,interest:S.tmp.interest}); break;
+   case 'plan': S.plan[v]=!S.plan[v]; break;
+   case 'psy': log('psy_open'); psyModal(); return;
+   case 'closePsy': var pm=$('#psym'); if(pm) pm.remove(); return;
+   case 'partner': log('psy_click',{partner:v,shareSummary:!!($('#pcs')&&$('#pcs').checked)}); var pm2=$('#psym'); if(pm2) pm2.remove(); toast('Переход на сайт партнёра «'+v+'» (в MVP — ссылка)'); return;
+   case 'reset': sessionStorage.removeItem(KEY); S=fresh(); break;
+  }
+  save(); render();
+}
+function chatSend(t){
+  S.chat = S.chat.length?S.chat:[{w:'bot',t:'Привет! Я наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}];
+  S.chat.push({w:'me',t:t});
+  var r=MENTOR.reply(t,{scores:S.scores},V);
+  S.chat.push({w:'bot',t:r.text,k:r.type});
+  log('mentor_msg',{type:r.type});
+  if(r.type==='crisis') log('crisis_flag',{where:'mentor'});
+  save(); render();
+}
+R.probeCrisis = function(){
+  return shell('<div class="bubble bot crisis" style="max-width:100%">Спасибо, что написал(а). Давай остановимся. Позвони на бесплатный телефон доверия для детей и подростков: <b>8-800-2000-122</b> (круглосуточно) или поговори со взрослым, которому доверяешь.</div>'
+   +'<p class="small muted">Этот текст не попадёт в сводку для родителя.</p><button class="btn teal" data-act="psy">Поговорить с психологом</button><button class="btn sec" data-act="tab" data-v="probes">Вернуться к пробам</button>','probes');
+};
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]'); if(!t) return;
+  act(t.getAttribute('data-act'), t.getAttribute('data-v'), t);
+});
+
+/* ---------------------------------------------------------- demo seeding for screenshots */
+function seed(){
+  S=fresh(); S.role='teen'; S.age='u18'; S.consent=true;
+  S.ans=QUIZ.map(function(q){ return ({I:2,A:2,S:1,C:1,E:0,R:0})[q.t]; });
+  S.ans[1]=2;
+  recompute(); S.strengths=['Быстро учусь','Придумываю идеи','Внимателен к деталям'];
+  S.history=[{v:1,scores:JSON.parse(JSON.stringify(S.scores))}];
+  var d=Q.get('done');
+  if(d){ d.split(',').forEach(function(id){ S.probes[id]={interest:id==='data'?5:4,difficulty:3,reflection:'',answers:[0,0,0]}; }); S.lastDelta=JSON.parse(JSON.stringify(S.scores)); recompute(); S.history.push({v:2,scores:JSON.parse(JSON.stringify(S.scores))}); }
+  if(Q.get('vis')) S.vis=Q.get('vis');
+  if(Q.get('chat')==='1'){ S.chat=[{w:'bot',t:'Привет! Я наставник Vector. Могу объяснить твои результаты и подсказать следующий шаг.'}]; S.chat.push({w:'me',t:'Почему мне выпало это?'}); var r=MENTOR.reply('Почему мне выпало это?',{scores:S.scores},V); S.chat.push({w:'bot',t:r.text,k:r.type}); }
+  S.screen=Q.get('s')||'result';
+  if(S.screen==='quiz'){ S.qi=+(Q.get('step')||4); S.ans=S.ans.slice(0,S.qi); }
+  if(S.screen==='probeIntro'||S.screen==='probeStep'||S.screen==='probeRate'||S.screen==='probeFeed'){ S.cur=Q.get('p')||'data'; S.pstep=+(Q.get('step')||1); S.prog={id:S.cur,step:S.pstep,answers:[0,1,2].slice(0,S.pstep+1)}; if(S.screen==='probeStep'){ S.prog.answers=S.prog.answers.slice(0,S.pstep+1); } if(S.screen==='probeRate'){ S.tmp={interest:4,difficulty:3,reflection:''}; } if(S.screen==='probeFeed'){ S.probes[S.cur]={interest:5,difficulty:3,reflection:'',answers:[0,0,0]}; S.lastDelta=JSON.parse(JSON.stringify(S.base)); recompute(); } }
+  if(S.screen==='consent') { S.consent=false; S.age='u18'; }
+  if(S.screen==='pdash'){ S.role='parent'; }
+}
+if(Q.get('demo')==='1') seed(); else load();
+render();
+if(Q.get('psy')==='1') psyModal();
+window.__vector = {S:function(){return S}, MENTOR:MENTOR};
+})();
+</script>
+</body>
+</html>
